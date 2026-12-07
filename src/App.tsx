@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { ProtectedRoute } from '@/components/common/ProtectedRoute'
+import { Seo } from '@/components/common/Seo'
+import { InstallAppButton } from '@/components/common/InstallAppButton'
 
 import { Home } from '@/pages/Home'
 import { About } from '@/pages/About'
@@ -36,7 +38,10 @@ import { LoveStoriesAdmin } from '@/pages/admin/LoveStoriesAdmin'
 
 export function App() {
   return (
-    <Routes>
+    <>
+      <Seo />
+      <InstallAppButton />
+      <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -101,6 +106,7 @@ export function App() {
         <Route path="love-stories" element={<LoveStoriesAdmin />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
-    </Routes>
+      </Routes>
+    </>
   )
 }

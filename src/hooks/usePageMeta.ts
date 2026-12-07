@@ -1,23 +1,26 @@
 import { useEffect } from 'react'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, setMeta } from '@/lib/seo'
 
-/** Sets the document title and meta description for the current page. */
+/** Sets the document title, description and social (Open Graph/Twitter) tags. */
 export function usePageMeta(title: string, description?: string) {
   useEffect(() => {
+    const fullTitle = title ? `${title} · Harryan Rams` : DEFAULT_TITLE
+    const desc = description || DEFAULT_DESCRIPTION
+
     const previousTitle = document.title
-    document.title = title ? `${title} · Harryan Rams` : 'Harryan Rams — My Personal World'
-    let meta = document.querySelector('meta[name="description"]')
+    const meta = document.querySelector('meta[name="description"]')
     const previousDescription = meta?.getAttribute('content') ?? ''
-    if (description) {
-      if (!meta) {
-        meta = document.createElement('meta')
-        meta.setAttribute('name', 'description')
-        document.head.appendChild(meta)
-      }
-      meta.setAttribute('content', description)
-    }
+
+    document.title = fullTitle
+    setMeta('name', 'description', desc)
+    setMeta('property', 'og:title', fullTitle)
+    setMeta('property', 'og:description', desc)
+    setMeta('name', 'twitter:title', fullTitle)
+    setMeta('name', 'twitter:description', desc)
+
     return () => {
       document.title = previousTitle
-      if (meta && description) meta.setAttribute('content', previousDescription)
+      if (meta && previousDescription) meta.setAttribute('content', previousDescription)
     }
   }, [title, description])
 }
