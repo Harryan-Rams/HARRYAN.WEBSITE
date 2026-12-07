@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react'
 import { isLocalMode } from '@/lib/db'
+import { missingSupabaseEnv } from '@/lib/supabase'
 
 /**
  * A small, honest notice shown only inside owner-only screens. It explains that
@@ -14,9 +15,22 @@ export function LocalModeBanner() {
         <p className="font-semibold text-gold-light">Local preview mode</p>
         <p className="mt-1">
           Data is saved in this browser only. To use the real database, authentication and image
-          storage, add <code className="rounded bg-white/10 px-1">VITE_SUPABASE_URL</code> and{' '}
-          <code className="rounded bg-white/10 px-1">VITE_SUPABASE_ANON_KEY</code> to your{' '}
-          <code className="rounded bg-white/10 px-1">.env</code> file and restart the dev server.
+          storage, set{' '}
+          {missingSupabaseEnv.length > 0 ? (
+            missingSupabaseEnv.map((name) => (
+              <code key={name} className="mr-1 rounded bg-white/10 px-1">
+                {name}
+              </code>
+            ))
+          ) : (
+            <>
+              <code className="rounded bg-white/10 px-1">VITE_SUPABASE_URL</code> and{' '}
+              <code className="rounded bg-white/10 px-1">VITE_SUPABASE_ANON_KEY</code>
+            </>
+          )}
+          in a local <code className="rounded bg-white/10 px-1">.env</code> file (then restart the
+          dev server), or in your host&rsquo;s environment variables (e.g. Vercel &rarr; Project
+          Settings &rarr; Environment Variables) and redeploy.
         </p>
       </div>
     </div>

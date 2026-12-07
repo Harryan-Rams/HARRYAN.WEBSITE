@@ -23,7 +23,26 @@ function looksReal(value?: string) {
   return Boolean(value && !/YOUR-|YOUR_|xxxx/i.test(value))
 }
 
-export const isSupabaseConfigured = Boolean(looksReal(url) && looksReal(anonKey))
+/**
+ * Names of the environment variables that are missing or still placeholders.
+ * Empty when the client is fully configured. Used for clear diagnostics.
+ */
+export const missingSupabaseEnv: string[] = []
+if (!looksReal(url)) missingSupabaseEnv.push('VITE_SUPABASE_URL')
+if (!looksReal(anonKey)) missingSupabaseEnv.push('VITE_SUPABASE_ANON_KEY')
+
+export const isSupabaseConfigured = missingSupabaseEnv.length === 0
+
+if (!isSupabaseConfigured) {
+  // One clear, actionable note in the console — the app still works offline via
+  // the local preview store, but this explains exactly what is missing.
+  console.warn(
+    `[supabase] Running in local preview mode. Missing or invalid: ${missingSupabaseEnv.join(
+      ', ',
+    )}. Set these in a local ".env" file, or in your host's environment variables ` +
+      '(e.g. Vercel → Project Settings → Environment Variables), then rebuild.',
+  )
+}
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url as string, anonKey as string, {
